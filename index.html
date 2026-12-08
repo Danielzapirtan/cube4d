@@ -1,0 +1,454 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101318">
+  <title>Hypercube — 4D twisty puzzle</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #101318;
+      --panel: #191e25;
+      --panel-hi: #202630;
+      --line: #303844;
+      --muted: #9aa5b3;
+      --text: #f1f3f5;
+      --accent: #b6f36a;
+      --tile: #303742;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-width: 320px;
+      min-height: 100vh;
+      color: var(--text);
+      background:
+        radial-gradient(ellipse at 50% -20%, #29323b 0, transparent 53%),
+        var(--bg);
+    }
+
+    button, select { font: inherit; }
+    button { color: inherit; }
+    .app { width: min(1380px, 100%); margin: 0 auto; padding: 34px 32px 48px; }
+    header { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; margin-bottom: 27px; }
+    .brand { display: flex; gap: 15px; align-items: center; }
+    .mark {
+      width: 48px; height: 48px; display: grid; place-items: center;
+      border: 1px solid #57636d; border-radius: 15px; color: var(--accent);
+      font-size: 24px; font-weight: 750; transform: rotate(-8deg);
+      background: linear-gradient(145deg, #29313a, #171b21);
+      box-shadow: inset 0 0 18px #b6f36a12;
+    }
+    .eyebrow { color: var(--accent); font-size: 11px; font-weight: 750; letter-spacing: .16em; text-transform: uppercase; }
+    h1 { margin: 2px 0 0; font-size: clamp(24px, 4vw, 33px); letter-spacing: -.045em; }
+    .header-note { color: var(--muted); font-size: 13px; text-align: right; line-height: 1.55; }
+    .header-note strong { color: var(--text); font-weight: 600; }
+
+    .workspace { display: grid; grid-template-columns: minmax(0, 1fr) 314px; gap: 20px; align-items: start; }
+    .board, .controls, .move-log { border: 1px solid var(--line); background: #171b21e8; border-radius: 17px; }
+    .board { padding: 20px; }
+    .board-head { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin: 0 2px 16px; }
+    .board-head h2, .section-title { margin: 0; font-size: 14px; letter-spacing: -.01em; }
+    .board-head p { margin: 4px 0 0; color: var(--muted); font-size: 12px; }
+    .badge { display: inline-flex; gap: 7px; align-items: center; padding: 7px 10px; border: 1px solid var(--line); border-radius: 999px; color: #c5ccd4; font-size: 11px; white-space: nowrap; }
+    .badge::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 9px #b6f36a99; }
+
+    .faces { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+    .face-card {
+      min-width: 0; padding: 11px 10px 12px; border: 1px solid #303741;
+      border-radius: 12px; background: linear-gradient(145deg, #20252d, #191d23);
+      transition: border-color .2s, transform .2s, background .2s;
+    }
+    .face-card.changed { animation: turn-pop .34s ease-out; }
+    @keyframes turn-pop { 45% { border-color: var(--accent); transform: translateY(-2px); } }
+    .face-head { display: flex; justify-content: space-between; align-items: center; gap: 5px; margin-bottom: 9px; }
+    .face-name { display: flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 680; }
+    .face-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--face-color); box-shadow: 0 0 10px color-mix(in srgb, var(--face-color), transparent 50%); }
+    .face-axis { color: #8d98a5; font: 10px ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .depth-stack { display: grid; gap: 5px; }
+    .depth-row { display: grid; grid-template-columns: 11px 1fr; align-items: center; gap: 5px; }
+    .depth-label { color: #76818d; font: 9px ui-monospace, SFMono-Regular, Menlo, monospace; text-align: center; }
+    .mini-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; aspect-ratio: 3 / 1; }
+    .sticker {
+      min-width: 0; min-height: 0; border-radius: 3px; background: var(--sticker-color);
+      border: 1px solid #ffffff3b; box-shadow: inset 0 1px 2px #ffffff18, 0 1px 2px #0005;
+      transition: background-color .16s;
+    }
+    .sticker.empty { background: #292f38; border-color: #3a424c; box-shadow: none; }
+    .axis-key { color: #8994a1; font: 9px ui-monospace, SFMono-Regular, Menlo, monospace; text-align: right; margin-top: 7px; }
+
+    .side { display: grid; gap: 13px; }
+    .controls { padding: 18px; }
+    .controls .section-title { font-size: 15px; }
+    .subcopy { color: var(--muted); font-size: 12px; line-height: 1.5; margin: 6px 0 16px; }
+    .field { display: grid; gap: 6px; margin-bottom: 12px; }
+    .field label { color: #aab3be; font-size: 11px; font-weight: 650; }
+    select {
+      width: 100%; min-height: 39px; padding: 0 11px; border: 1px solid #3a424d;
+      border-radius: 8px; background: #222831; color: var(--text); outline: none;
+    }
+    select:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .direction { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 15px; }
+    .btn {
+      min-height: 40px; padding: 0 12px; border: 1px solid #434c58; border-radius: 9px;
+      background: #262d36; cursor: pointer; font-size: 12px; font-weight: 700;
+      transition: background .15s, border-color .15s, transform .15s;
+    }
+    .btn:hover { background: #313a45; border-color: #687584; }
+    .btn:active { transform: translateY(1px); }
+    .btn.primary { color: #14190e; background: var(--accent); border-color: var(--accent); }
+    .btn.primary:hover { background: #c9ff86; }
+    .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 9px; }
+    .btn.subtle { background: transparent; border-color: #343c47; color: #c0c8d1; }
+    .btn:disabled { opacity: .4; cursor: not-allowed; }
+    .notation {
+      margin-top: 14px; padding: 11px 12px; border-radius: 9px; background: #11151a;
+      color: #aab4bf; font-size: 11px; line-height: 1.55;
+    }
+    .notation code { color: var(--accent); font: 11px ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .move-log { padding: 15px 17px; }
+    .log-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 9px; }
+    .log-head h2 { margin: 0; font-size: 12px; }
+    .move-count { color: #8c97a4; font: 10px ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .history { min-height: 31px; display: flex; flex-wrap: wrap; align-content: flex-start; gap: 5px; }
+    .move-chip { padding: 5px 7px; border: 1px solid #343c46; border-radius: 6px; background: #21262e; color: #d3dae2; font: 10px ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .empty-history { padding-top: 6px; color: #76818d; font-size: 11px; }
+    .footnote { margin: 14px 2px 0; color: #7e8996; font-size: 11px; line-height: 1.55; }
+
+    @media (max-width: 950px) {
+      .workspace { grid-template-columns: 1fr; }
+      .side { grid-template-columns: minmax(0, 1fr) minmax(0, .8fr); align-items: start; }
+    }
+    @media (max-width: 650px) {
+      .app { padding: 23px 15px 32px; }
+      header { align-items: flex-start; }
+      .header-note { display: none; }
+      .board { padding: 13px; }
+      .faces { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .side { grid-template-columns: 1fr; }
+      .board-head { align-items: flex-start; }
+      .badge { font-size: 10px; padding: 6px 8px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <header>
+      <div class="brand">
+        <div class="mark" aria-hidden="true">4</div>
+        <div>
+          <div class="eyebrow">A twisty puzzle beyond 3D</div>
+          <h1>Hypercube</h1>
+        </div>
+      </div>
+      <div class="header-note"><strong>4 dimensions · 3 slices per edge</strong><br>Eight cubic faces. One very different puzzle.</div>
+    </header>
+
+    <div class="workspace">
+      <section class="board" aria-labelledby="board-title">
+        <div class="board-head">
+          <div>
+            <h2 id="board-title">The eight hyperfaces</h2>
+            <p>Each face is a 3 × 3 × 3 block. The three grids show its depth layers.</p>
+          </div>
+          <span class="badge">Solved state</span>
+        </div>
+        <div class="faces" id="faces" aria-live="polite"></div>
+        <p class="footnote">A move turns a 3D slab through a quarter-turn in the selected plane. Stickers travel with their cubies; no face is turned as an isolated 2D square.</p>
+      </section>
+
+      <aside class="side" aria-label="Puzzle controls and move history">
+        <section class="controls">
+          <h2 class="section-title">Make a move</h2>
+          <p class="subcopy">Choose a rotation plane, then select which parallel 3D slab to turn.</p>
+          <div class="field">
+            <label for="plane">Rotation plane</label>
+            <select id="plane">
+              <option value="xy">XY · around the Z/W directions</option>
+              <option value="xz">XZ · around the Y/W directions</option>
+              <option value="xw">XW · around the Y/Z directions</option>
+              <option value="yz">YZ · around the X/W directions</option>
+              <option value="yw">YW · around the X/Z directions</option>
+              <option value="zw">ZW · around the X/Y directions</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="slice-axis">Fixed slice direction</label>
+            <select id="slice-axis"></select>
+          </div>
+          <div class="field">
+            <label for="layer">Slab position</label>
+            <select id="layer">
+              <option value="0">−1 · outer slab</option>
+              <option value="1" selected>0 · middle slab</option>
+              <option value="2">+1 · outer slab</option>
+            </select>
+          </div>
+          <div class="direction">
+            <button class="btn" id="ccw" type="button" aria-label="Turn counterclockwise">↶ &nbsp;Counterclockwise</button>
+            <button class="btn primary" id="cw" type="button" aria-label="Turn clockwise">↻ &nbsp;Clockwise</button>
+          </div>
+          <div class="actions">
+            <button class="btn subtle" id="undo" type="button" disabled>Undo</button>
+            <button class="btn subtle" id="scramble" type="button">Scramble</button>
+            <button class="btn subtle" id="reset" type="button">Reset puzzle</button>
+            <button class="btn subtle" id="help" type="button">Move guide</button>
+          </div>
+          <div class="notation" id="move-guide" hidden>
+            <code>XY · Z=0 · ↻</code> means rotate the middle 3D slab around the XY plane. The W coordinate runs through the whole slab. A turn is a true 4D cubie permutation.
+          </div>
+        </section>
+        <section class="move-log" aria-labelledby="history-title">
+          <div class="log-head">
+            <h2 id="history-title">Move history</h2>
+            <span class="move-count" id="move-count">0 MOVES</span>
+          </div>
+          <div class="history" id="history"><span class="empty-history">Ready when you are.</span></div>
+        </section>
+      </aside>
+    </div>
+  </main>
+
+  <script>
+    (() => {
+      "use strict";
+      const axes = ["x", "y", "z", "w"];
+      const colors = {
+        "x-": ["X−", "#fa665e"], "x+": ["X+", "#ff9d45"],
+        "y-": ["Y−", "#e7c84c"], "y+": ["Y+", "#b8ec58"],
+        "z-": ["Z−", "#4ed8a0"], "z+": ["Z+", "#4bafff"],
+        "w-": ["W−", "#a58bff"], "w+": ["W+", "#f16ed0"]
+      };
+      const planeSelect = document.getElementById("plane");
+      const sliceSelect = document.getElementById("slice-axis");
+      const layerSelect = document.getElementById("layer");
+      const facesElement = document.getElementById("faces");
+      const historyElement = document.getElementById("history");
+      const moveCountElement = document.getElementById("move-count");
+      const undoButton = document.getElementById("undo");
+      const badge = document.querySelector(".badge");
+      const moveHistory = [];
+      let cubies = [];
+      let changedFaces = new Set();
+
+      const keyOf = (coord) => coord.join(",");
+      const normalKey = (axis, sign) => `${axis}${sign > 0 ? "+" : "-"}`;
+      const faceColor = (normal) => colors[normalKey(normal.axis, normal.sign)][1];
+      const makeSolved = () => {
+        const result = [];
+        for (let x = 0; x < 3; x++) for (let y = 0; y < 3; y++)
+          for (let z = 0; z < 3; z++) for (let w = 0; w < 3; w++) {
+            const coord = [x, y, z, w];
+            const stickers = {};
+            axes.forEach((axis, i) => {
+              if (coord[i] === 0) stickers[normalKey(axis, -1)] = normalKey(axis, -1);
+              if (coord[i] === 2) stickers[normalKey(axis, 1)] = normalKey(axis, 1);
+            });
+            result.push({ coord, stickers });
+          }
+        return result;
+      };
+      const copyState = (state) => state.map(({ coord, stickers }) => ({ coord: [...coord], stickers: { ...stickers } }));
+
+      function populateSliceAxes() {
+        const plane = planeSelect.value.split("");
+        const remaining = axes.filter((axis) => !plane.includes(axis));
+        const old = sliceSelect.value;
+        sliceSelect.replaceChildren(...remaining.map((axis) => {
+          const option = document.createElement("option");
+          option.value = axis;
+          option.textContent = `${axis.toUpperCase()} · ${axis === "w" ? "fourth" : ["x", "y", "z"].indexOf(axis) === 0 ? "first" : ["x", "y", "z"].indexOf(axis) === 1 ? "second" : "third"} direction`;
+          return option;
+        }));
+        if (remaining.includes(old)) sliceSelect.value = old;
+      }
+
+      function rotate(direction, record = true) {
+        const [a, b] = planeSelect.value.split("");
+        const fixedAxis = sliceSelect.value;
+        const fixedIndex = axes.indexOf(fixedAxis);
+        const ai = axes.indexOf(a), bi = axes.indexOf(b);
+        const layer = Number(layerSelect.value);
+        const signed = direction;
+        const next = [];
+        const affected = new Set();
+        for (const cubie of cubies) {
+          if (cubie.coord[fixedIndex] !== layer) {
+            next.push(cubie);
+            continue;
+          }
+          const coord = [...cubie.coord];
+          const av = coord[ai] - 1, bv = coord[bi] - 1;
+          if (signed > 0) {
+            coord[ai] = 1 - bv;
+            coord[bi] = 1 + av;
+          } else {
+            coord[ai] = 1 + bv;
+            coord[bi] = 1 - av;
+          }
+          const stickers = {};
+          for (const [key, stickerColor] of Object.entries(cubie.stickers)) {
+            const sign = key.endsWith("+") ? 1 : -1;
+            const stickerAxis = key[0];
+            let newAxis = stickerAxis;
+            let newSign = sign;
+            if (stickerAxis === a) {
+              if (signed > 0) { newAxis = b; newSign = sign; }
+              else { newAxis = b; newSign = -sign; }
+            } else if (stickerAxis === b) {
+              if (signed > 0) { newAxis = a; newSign = -sign; }
+              else { newAxis = a; newSign = sign; }
+            }
+            stickers[normalKey(newAxis, newSign)] = stickerColor;
+          }
+          affected.add(normalKey(a, -1)); affected.add(normalKey(a, 1));
+          affected.add(normalKey(b, -1)); affected.add(normalKey(b, 1));
+          next.push({ coord, stickers });
+        }
+        cubies = next;
+        changedFaces = affected;
+        const layerLabel = ["−1", "0", "+1"][layer];
+        if (record) {
+          moveHistory.push({
+            label: `${a.toUpperCase()}${b.toUpperCase()} · ${fixedAxis.toUpperCase()}=${layerLabel} ${signed > 0 ? "↻" : "↶"}`,
+            plane: `${a}${b}`,
+            fixedAxis,
+            layer,
+            direction: signed
+          });
+        }
+        render();
+      }
+
+      function renderFaces() {
+        const faceDefinitions = axes.flatMap((axis) => [-1, 1].map((sign) => ({ axis, sign })));
+        const oldChanged = changedFaces;
+        facesElement.replaceChildren();
+        for (const face of faceDefinitions) {
+          const faceKey = normalKey(face.axis, face.sign);
+          const boundaryIndex = axes.indexOf(face.axis);
+          const boundary = face.sign < 0 ? 0 : 2;
+          const dimensions = axes.filter((axis) => axis !== face.axis);
+          const card = document.createElement("article");
+          card.className = `face-card${oldChanged.has(faceKey) ? " changed" : ""}`;
+          card.style.setProperty("--face-color", colors[faceKey][1]);
+          card.setAttribute("aria-label", `${face.axis.toUpperCase()} ${face.sign < 0 ? "minus" : "plus"} hyperface`);
+          const faceHead = document.createElement("div");
+          faceHead.className = "face-head";
+          faceHead.innerHTML = `<span class="face-name"><i class="face-dot"></i>${face.axis.toUpperCase()} ${face.sign < 0 ? "−" : "+"}</span><span class="face-axis">3 × 3 × 3</span>`;
+          card.append(faceHead);
+          const stack = document.createElement("div");
+          stack.className = "depth-stack";
+          for (let depth = 0; depth < 3; depth++) {
+            const row = document.createElement("div");
+            row.className = "depth-row";
+            const label = document.createElement("span");
+            label.className = "depth-label";
+            label.textContent = ["−", "0", "+"][depth];
+            const grid = document.createElement("div");
+            grid.className = "mini-grid";
+            for (let rowIndex = 0; rowIndex < 3; rowIndex++) for (let colIndex = 0; colIndex < 3; colIndex++) {
+              const coord = Array(4).fill(0);
+              coord[boundaryIndex] = boundary;
+              coord[axes.indexOf(dimensions[0])] = colIndex;
+              coord[axes.indexOf(dimensions[1])] = 2 - rowIndex;
+              coord[axes.indexOf(dimensions[2])] = depth;
+              const cubie = cubies.find((item) => keyOf(item.coord) === keyOf(coord));
+              const sticker = document.createElement("span");
+              sticker.className = "sticker";
+              const stickerColor = cubie && cubie.stickers[faceKey];
+              if (stickerColor) {
+                sticker.style.setProperty("--sticker-color", colors[stickerColor][1]);
+                sticker.title = `${colors[stickerColor][0]} sticker`;
+                sticker.setAttribute("aria-label", `${colors[stickerColor][0]} sticker`);
+              } else {
+                sticker.classList.add("empty");
+                sticker.setAttribute("aria-label", "No sticker on this cell");
+              }
+              grid.append(sticker);
+            }
+            row.append(label, grid);
+            stack.append(row);
+          }
+          card.append(stack);
+          const key = document.createElement("div");
+          key.className = "axis-key";
+          key.textContent = `${dimensions[0].toUpperCase()} →  ·  ${dimensions[1].toUpperCase()} ↑  ·  ${dimensions[2].toUpperCase()} depth`;
+          card.append(key);
+          facesElement.append(card);
+        }
+        changedFaces = new Set();
+      }
+
+      function renderHistory() {
+        moveCountElement.textContent = `${moveHistory.length} ${moveHistory.length === 1 ? "MOVE" : "MOVES"}`;
+        undoButton.disabled = moveHistory.length === 0;
+        historyElement.replaceChildren();
+        if (moveHistory.length === 0) {
+          const empty = document.createElement("span");
+          empty.className = "empty-history";
+          empty.textContent = "Ready when you are.";
+          historyElement.append(empty);
+        } else {
+          moveHistory.slice(-12).forEach((move) => {
+            const chip = document.createElement("span");
+            chip.className = "move-chip";
+            chip.textContent = move.label;
+            historyElement.append(chip);
+          });
+        }
+        badge.textContent = moveHistory.length === 0 ? "Solved state" : `${moveHistory.length} ${moveHistory.length === 1 ? "move" : "moves"}`;
+      }
+
+      function render() {
+        renderFaces();
+        renderHistory();
+      }
+
+      function undo() {
+        const last = moveHistory.pop();
+        if (!last) return;
+        planeSelect.value = last.plane;
+        populateSliceAxes();
+        sliceSelect.value = last.fixedAxis;
+        layerSelect.value = String(last.layer);
+        rotate(-last.direction, false);
+        render();
+      }
+
+      planeSelect.addEventListener("change", populateSliceAxes);
+      document.getElementById("cw").addEventListener("click", () => rotate(1));
+      document.getElementById("ccw").addEventListener("click", () => rotate(-1));
+      undoButton.addEventListener("click", undo);
+      document.getElementById("reset").addEventListener("click", () => {
+        cubies = makeSolved();
+        moveHistory.length = 0;
+        changedFaces = new Set();
+        render();
+      });
+      document.getElementById("scramble").addEventListener("click", () => {
+        const planes = ["xy", "xz", "xw", "yz", "yw", "zw"];
+        for (let i = 0; i < 20; i++) {
+          planeSelect.value = planes[Math.floor(Math.random() * planes.length)];
+          populateSliceAxes();
+          sliceSelect.selectedIndex = Math.floor(Math.random() * sliceSelect.options.length);
+          layerSelect.value = String(Math.floor(Math.random() * 3));
+          rotate(Math.random() < 0.5 ? -1 : 1);
+        }
+      });
+      document.getElementById("help").addEventListener("click", () => {
+        const guide = document.getElementById("move-guide");
+        guide.hidden = !guide.hidden;
+        document.getElementById("help").textContent = guide.hidden ? "Move guide" : "Hide guide";
+      });
+
+      populateSliceAxes();
+      cubies = makeSolved();
+      render();
+    })();
+  </script>
+</body>
+</html>
