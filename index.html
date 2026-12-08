@@ -118,9 +118,109 @@
     .empty-history { padding-top: 6px; color: #76818d; font-size: 11px; }
     .footnote { margin: 14px 2px 0; color: #7e8996; font-size: 11px; line-height: 1.55; }
 
+    :root { --tabs-height: 50px; }
+    html, body { height: 100%; }
+    body { overflow: hidden; }
+    .view-tabs {
+      height: var(--tabs-height); display: flex; justify-content: center; gap: 5px;
+      padding: 6px 10px; border-bottom: 1px solid var(--line); background: #11151a;
+    }
+    .view-tab {
+      min-width: 100px; padding: 0 15px; border: 1px solid transparent; border-radius: 8px;
+      background: transparent; color: var(--muted); cursor: pointer; font-size: 12px; font-weight: 700;
+    }
+    .view-tab:hover { color: var(--text); background: #202630; }
+    .view-tab.active { color: var(--accent); border-color: #3a4651; background: #202630; }
+    .view-panel { height: calc(100vh - var(--tabs-height)); height: calc(100dvh - var(--tabs-height)); min-height: 0; }
+    .view-panel[hidden] { display: none !important; }
+    .app.view-panel { overflow: auto; }
+    .immersive-view:fullscreen { width: 100vw; height: 100dvh; }
+    .immersive-view {
+      position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 240px;
+      gap: 12px; padding: 12px; overflow: hidden; background: #101318;
+    }
+    .iso-stage {
+      position: relative; display: grid; min-width: 0; min-height: 0; place-items: center;
+      overflow: hidden; border: 1px solid #29313b; border-radius: 16px;
+      background: radial-gradient(ellipse at 50% 42%, #202833 0, #11151b 65%);
+    }
+    #hypercube-canvas { display: block; width: 100%; height: 100%; }
+    .iso-caption {
+      position: absolute; top: 14px; left: 16px; color: #b6c0ca;
+      font-size: 12px; line-height: 1.5; pointer-events: none;
+    }
+    .iso-caption strong { display: block; color: var(--text); font-size: 15px; }
+    .iso-dock {
+      display: flex; flex-direction: column; gap: 14px; min-height: 0; overflow-y: auto;
+      padding: 14px; border: 1px solid var(--line); border-radius: 15px; background: #171b21;
+    }
+    .dock-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; }
+    .dock-head h2 { margin: 0; font-size: 14px; }
+    .dock-head p { margin: 4px 0 0; color: var(--muted); font-size: 11px; line-height: 1.4; }
+    .face-picker { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+    .face-choice {
+      min-height: 31px; border: 1px solid #3a424d; border-radius: 7px;
+      background: #222831; color: #d3dae2; cursor: pointer; font-size: 11px; font-weight: 700;
+    }
+    .face-choice.selected { color: #14190e; border-color: var(--accent); background: var(--accent); }
+    .rotation-list { display: grid; gap: 7px; }
+    .rotation-row {
+      display: grid; grid-template-columns: 1fr 38px 38px; align-items: center; gap: 6px;
+      padding: 5px 7px; border: 1px solid #303844; border-radius: 9px; background: #1d232b;
+    }
+    .rotation-plane { color: #d3dae2; font: 11px ui-monospace, SFMono-Regular, Menlo, monospace; }
+    .arc-arrow {
+      display: grid; width: 36px; height: 36px; place-items: center; border: 1px solid #424c58;
+      border-radius: 50%; background: #29313b; color: var(--accent); cursor: pointer;
+    }
+    .arc-arrow:hover { border-color: var(--accent); background: #35402e; }
+    .arc-arrow svg { width: 23px; height: 23px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+    .dock-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-top: auto; }
+    .dock-actions .btn { min-height: 36px; font-size: 11px; }
+    .fullscreen-status { min-height: 15px; margin: -8px 0 0; color: #ffb78d; font-size: 10px; }
+    .lite-view {
+      display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 8px;
+      padding: 9px; overflow: hidden; background: #101318;
+    }
+    .lite-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: 0; }
+    .lite-head h2 { margin: 0; font-size: 14px; }
+    .lite-head .move-count { white-space: nowrap; }
+    .lite-faces {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr));
+      gap: 6px; min-height: 0;
+    }
+    .lite-face {
+      display: grid; grid-template-rows: auto 1fr; gap: 4px; min-width: 0; min-height: 0;
+      padding: 5px; border: 1px solid #303844; border-radius: 8px; background: #191e25;
+    }
+    .lite-face.changed { border-color: var(--accent); }
+    .lite-face-title { display: flex; justify-content: space-between; color: #d3dae2; font-size: 10px; font-weight: 700; }
+    .lite-layers { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; min-height: 0; }
+    .lite-layer { display: grid; grid-template-columns: repeat(3, 1fr); grid-template-rows: repeat(3, 1fr); gap: 2px; min-height: 0; }
+    .lite-sticker { min-width: 0; min-height: 0; border-radius: 2px; background: #292f38; }
+    .lite-sticker:not(.empty) { border: 1px solid #ffffff50; box-shadow: inset 0 1px 2px #ffffff30; }
+    .lite-controls {
+      display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 7px;
+      padding: 7px; border: 1px solid var(--line); border-radius: 10px; background: #171b21;
+    }
+    .lite-face-picker { display: grid; grid-template-columns: repeat(4, 30px); gap: 3px; }
+    .lite-face-picker .face-choice { min-height: 25px; padding: 0; font-size: 9px; }
+    .lite-plane-picker { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; }
+    .lite-plane {
+      min-width: 34px; min-height: 27px; padding: 0 5px; border: 1px solid #3a424d;
+      border-radius: 6px; background: #222831; color: #c5ccd4; cursor: pointer; font: 10px ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+    .lite-plane.selected { border-color: var(--accent); color: var(--accent); }
+    .lite-turns { display: flex; gap: 4px; }
+    .lite-turns .arc-arrow { width: 31px; height: 31px; }
+    .lite-actions { display: flex; gap: 4px; }
+    .lite-actions .btn { min-height: 30px; padding: 0 8px; font-size: 10px; }
+
     @media (max-width: 950px) {
       .workspace { grid-template-columns: 1fr; }
       .side { grid-template-columns: minmax(0, 1fr) minmax(0, .8fr); align-items: start; }
+      .immersive-view { grid-template-columns: minmax(0, 1fr) 220px; }
+      .lite-faces { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(4, minmax(0, 1fr)); }
     }
     @media (max-width: 650px) {
       .app { padding: 23px 15px 32px; }
@@ -131,11 +231,43 @@
       .side { grid-template-columns: 1fr; }
       .board-head { align-items: flex-start; }
       .badge { font-size: 10px; padding: 6px 8px; }
+      :root { --tabs-height: 46px; }
+      .view-tab { min-width: 0; flex: 1; padding: 0 8px; font-size: 11px; }
+      .immersive-view { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) auto; gap: 7px; padding: 7px; }
+      .iso-dock { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: 7px 10px; padding: 8px; }
+      .dock-head { grid-column: 1 / -1; align-items: center; }
+      .dock-head p { display: none; }
+      .iso-dock > .face-picker { grid-column: 1; align-self: start; }
+      .iso-dock > .rotation-list { grid-column: 2; grid-row: 2 / span 2; }
+      .dock-actions { grid-column: 1; margin-top: 0; }
+      .fullscreen-status { grid-column: 1 / -1; min-height: 0; }
+      .rotation-row { grid-template-columns: 1fr 32px 32px; gap: 3px; padding: 3px 5px; }
+      .arc-arrow { width: 30px; height: 30px; }
+      .lite-view { gap: 5px; padding: 5px; }
+      .lite-face { padding: 4px; }
+      .lite-controls { grid-template-columns: auto 1fr auto; gap: 4px; padding: 5px; }
+      .lite-face-picker { grid-template-columns: repeat(4, 25px); gap: 2px; }
+      .lite-face-picker .face-choice { min-height: 22px; }
+      .lite-actions { grid-column: 1 / -1; justify-content: center; }
+      .lite-plane-picker { grid-column: 2; }
+      .lite-turns { grid-column: 3; grid-row: 1; }
+    }
+    @media (max-width: 370px) {
+      .lite-controls { grid-template-columns: 1fr auto; }
+      .lite-face-picker { grid-column: 1; grid-row: 1; grid-template-columns: repeat(8, 22px); }
+      .lite-plane-picker { grid-column: 1 / -1; grid-row: 2; }
+      .lite-turns { grid-column: 2; grid-row: 1; }
+      .lite-actions { grid-row: 3; }
     }
   </style>
 </head>
 <body>
-  <main class="app">
+  <nav class="view-tabs" role="tablist" aria-label="Puzzle view">
+    <button class="view-tab active" id="tab-classic" role="tab" tabindex="0" aria-selected="true" aria-controls="classic-view" data-view="classic-view">Dashboard</button>
+    <button class="view-tab" id="tab-isometric" role="tab" tabindex="-1" aria-selected="false" aria-controls="isometric-view" data-view="isometric-view">4D View</button>
+    <button class="view-tab" id="tab-lite" role="tab" tabindex="-1" aria-selected="false" aria-controls="lite-view" data-view="lite-view">Lite</button>
+  </nav>
+  <main class="app view-panel active" id="classic-view" role="tabpanel" aria-labelledby="tab-classic">
     <header>
       <div class="brand">
         <div class="mark" aria-hidden="true">4</div>
@@ -212,6 +344,45 @@
     </div>
   </main>
 
+  <section class="view-panel immersive-view" id="isometric-view" role="tabpanel" aria-labelledby="tab-isometric" hidden>
+    <div class="iso-stage">
+      <canvas id="hypercube-canvas" aria-label="Isometric projection of the 4D puzzle with translucent cubies and oriented stickers"></canvas>
+      <div class="iso-caption"><strong>Projected tesseract</strong>Translucent 4D cubie lattice · 3D projection</div>
+    </div>
+    <aside class="iso-dock" aria-label="Isometric view controls">
+      <div class="dock-head">
+        <div><h2>Choose a hyperface</h2><p>Select an outer slab, then turn one of its three valid planes.</p></div>
+        <button class="btn subtle" id="fullscreen" type="button" title="Fullscreen" aria-label="Enter fullscreen">⛶ Fullscreen</button>
+      </div>
+      <div class="face-picker" id="large-face-picker" aria-label="Hyperface"></div>
+      <div class="rotation-list" id="large-rotations" aria-label="Rotation plane and direction"></div>
+      <div class="dock-actions">
+        <button class="btn subtle" id="large-undo" type="button" disabled>Undo</button>
+        <button class="btn subtle" id="large-scramble" type="button">Scramble</button>
+        <button class="btn subtle" id="large-reset" type="button">Reset</button>
+      </div>
+      <p class="fullscreen-status" id="fullscreen-status" aria-live="polite"></p>
+    </aside>
+  </section>
+
+  <section class="view-panel lite-view" id="lite-view" role="tabpanel" aria-labelledby="tab-lite" hidden>
+    <header class="lite-head">
+      <h2>Hypercube · Lite</h2>
+      <span class="move-count" id="lite-move-count">0 MOVES</span>
+    </header>
+    <div class="lite-faces" id="lite-faces" aria-label="Eight hyperfaces"></div>
+    <div class="lite-controls" aria-label="Compact move controls">
+      <div class="face-picker lite-face-picker" id="lite-face-picker" aria-label="Choose outer hyperface"></div>
+      <div class="lite-plane-picker" id="lite-plane-picker" aria-label="Choose rotation plane"></div>
+      <div class="lite-turns" id="lite-turns" aria-label="Turn direction"></div>
+      <div class="lite-actions">
+        <button class="btn subtle" id="lite-undo" type="button" disabled>Undo</button>
+        <button class="btn subtle" id="lite-scramble" type="button">Scramble</button>
+        <button class="btn subtle" id="lite-reset" type="button">Reset</button>
+      </div>
+    </div>
+  </section>
+
   <script>
     (() => {
       "use strict";
@@ -230,9 +401,15 @@
       const moveCountElement = document.getElementById("move-count");
       const undoButton = document.getElementById("undo");
       const badge = document.querySelector(".badge");
+      const liteMoveCountElement = document.getElementById("lite-move-count");
+      const canvas = document.getElementById("hypercube-canvas");
+      const isometricView = document.getElementById("isometric-view");
+      const fullscreenStatus = document.getElementById("fullscreen-status");
       const moveHistory = [];
       let cubies = [];
       let changedFaces = new Set();
+      let selectedHyperface = { axis: "z", sign: 1 };
+      let selectedPlane = "xy";
 
       const keyOf = (coord) => coord.join(",");
       const normalKey = (axis, sign) => `${axis}${sign > 0 ? "+" : "-"}`;
@@ -267,11 +444,13 @@
       }
 
       function rotate(direction, record = true) {
-        const [a, b] = planeSelect.value.split("");
-        const fixedAxis = sliceSelect.value;
+        performMove(planeSelect.value, sliceSelect.value, Number(layerSelect.value), direction, record);
+      }
+
+      function performMove(plane, fixedAxis, layer, direction, record = true, renderAfter = true) {
+        const [a, b] = plane.split("");
         const fixedIndex = axes.indexOf(fixedAxis);
         const ai = axes.indexOf(a), bi = axes.indexOf(b);
-        const layer = Number(layerSelect.value);
         const signed = direction;
         const next = [];
         const affected = new Set();
@@ -320,7 +499,7 @@
             direction: signed
           });
         }
-        render();
+        if (renderAfter) render();
       }
 
       function renderFaces() {
@@ -380,12 +559,13 @@
           card.append(key);
           facesElement.append(card);
         }
-        changedFaces = new Set();
       }
 
       function renderHistory() {
         moveCountElement.textContent = `${moveHistory.length} ${moveHistory.length === 1 ? "MOVE" : "MOVES"}`;
         undoButton.disabled = moveHistory.length === 0;
+        liteMoveCountElement.textContent = `${moveHistory.length} ${moveHistory.length === 1 ? "MOVE" : "MOVES"}`;
+        for (const id of ["large-undo", "lite-undo"]) document.getElementById(id).disabled = moveHistory.length === 0;
         historyElement.replaceChildren();
         if (moveHistory.length === 0) {
           const empty = document.createElement("span");
@@ -403,9 +583,272 @@
         badge.textContent = moveHistory.length === 0 ? "Solved state" : `${moveHistory.length} ${moveHistory.length === 1 ? "move" : "moves"}`;
       }
 
+      function outerPlanes(axis) {
+        const remaining = axes.filter((item) => item !== axis);
+        return [
+          `${remaining[0]}${remaining[1]}`,
+          `${remaining[0]}${remaining[2]}`,
+          `${remaining[1]}${remaining[2]}`
+        ];
+      }
+
+      function chooseHyperface(axis, sign) {
+        selectedHyperface = { axis, sign };
+        if (!outerPlanes(axis).includes(selectedPlane)) selectedPlane = outerPlanes(axis)[0];
+        renderAlternativeControls();
+      }
+
+      function addFacePicker(container, compact = false) {
+        container.replaceChildren();
+        for (const axis of axes) for (const sign of [-1, 1]) {
+          const button = document.createElement("button");
+          const selected = selectedHyperface.axis === axis && selectedHyperface.sign === sign;
+          button.type = "button";
+          button.className = `face-choice${compact ? " compact" : ""}${selected ? " selected" : ""}`;
+          button.textContent = `${axis.toUpperCase()}${sign < 0 ? "−" : "+"}`;
+          button.setAttribute("aria-label", `Choose ${axis.toUpperCase()} ${sign < 0 ? "minus" : "plus"} hyperface`);
+          button.setAttribute("aria-pressed", String(selected));
+          button.addEventListener("click", () => chooseHyperface(axis, sign));
+          container.append(button);
+        }
+      }
+
+      function addArcButton(container, plane, direction, compact = false) {
+        const button = document.createElement("button");
+        const turnName = direction > 0 ? "clockwise" : "counterclockwise";
+        button.type = "button";
+        button.className = "arc-arrow";
+        button.setAttribute("aria-label", `${turnName} turn in the ${plane.toUpperCase()} plane`);
+        button.title = `${plane.toUpperCase()} ${turnName}`;
+        button.innerHTML = direction > 0
+          ? '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8 11a11 11 0 1 1-1 11"/><path d="m7 6 1 7 7-2"/></svg>'
+          : '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M24 11a11 11 0 1 0 1 11"/><path d="m25 6-1 7-7-2"/></svg>';
+        if (compact) button.classList.add("compact");
+        button.addEventListener("click", () => makeOuterMove(plane, direction));
+        container.append(button);
+      }
+
+      function renderAlternativeControls() {
+        addFacePicker(document.getElementById("large-face-picker"));
+        addFacePicker(document.getElementById("lite-face-picker"), true);
+
+        const largeRotations = document.getElementById("large-rotations");
+        largeRotations.replaceChildren();
+        for (const plane of outerPlanes(selectedHyperface.axis)) {
+          const row = document.createElement("div");
+          row.className = "rotation-row";
+          const label = document.createElement("span");
+          label.className = "rotation-plane";
+          label.textContent = `${plane.toUpperCase()} plane`;
+          row.append(label);
+          addArcButton(row, plane, -1);
+          addArcButton(row, plane, 1);
+          largeRotations.append(row);
+        }
+
+        const litePlanes = document.getElementById("lite-plane-picker");
+        litePlanes.replaceChildren();
+        for (const plane of outerPlanes(selectedHyperface.axis)) {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = `lite-plane${plane === selectedPlane ? " selected" : ""}`;
+          button.textContent = plane.toUpperCase();
+          button.setAttribute("aria-label", `Choose ${plane.toUpperCase()} rotation plane`);
+          button.setAttribute("aria-pressed", String(plane === selectedPlane));
+          button.addEventListener("click", () => {
+            selectedPlane = plane;
+            renderAlternativeControls();
+          });
+          litePlanes.append(button);
+        }
+
+        const liteTurns = document.getElementById("lite-turns");
+        liteTurns.replaceChildren();
+        addArcButton(liteTurns, selectedPlane, -1, true);
+        addArcButton(liteTurns, selectedPlane, 1, true);
+      }
+
+      function makeOuterMove(plane, direction) {
+        selectedPlane = plane;
+        planeSelect.value = plane;
+        populateSliceAxes();
+        sliceSelect.value = selectedHyperface.axis;
+        layerSelect.value = String(selectedHyperface.sign < 0 ? 0 : 2);
+        rotate(direction);
+      }
+
+      function renderLiteFaces() {
+        const container = document.getElementById("lite-faces");
+        const cubieByPosition = new Map(cubies.map((cubie) => [keyOf(cubie.coord), cubie]));
+        container.replaceChildren();
+        for (const axis of axes) for (const sign of [-1, 1]) {
+          const faceKey = normalKey(axis, sign);
+          const boundaryIndex = axes.indexOf(axis);
+          const boundary = sign < 0 ? 0 : 2;
+          const dimensions = axes.filter((item) => item !== axis);
+          const card = document.createElement("article");
+          card.className = `lite-face${changedFaces.has(faceKey) ? " changed" : ""}`;
+          card.setAttribute("aria-label", `${axis.toUpperCase()} ${sign < 0 ? "minus" : "plus"} hyperface`);
+          const title = document.createElement("div");
+          title.className = "lite-face-title";
+          title.innerHTML = `<span>${axis.toUpperCase()} ${sign < 0 ? "−" : "+"}</span><span>3³</span>`;
+          card.append(title);
+          const layers = document.createElement("div");
+          layers.className = "lite-layers";
+          for (let depth = 0; depth < 3; depth++) {
+            const grid = document.createElement("div");
+            grid.className = "lite-layer";
+            for (let rowIndex = 0; rowIndex < 3; rowIndex++) for (let colIndex = 0; colIndex < 3; colIndex++) {
+              const coord = Array(4).fill(0);
+              coord[boundaryIndex] = boundary;
+              coord[axes.indexOf(dimensions[0])] = colIndex;
+              coord[axes.indexOf(dimensions[1])] = 2 - rowIndex;
+              coord[axes.indexOf(dimensions[2])] = depth;
+              const cubie = cubieByPosition.get(keyOf(coord));
+              const colorKey = cubie && cubie.stickers[faceKey];
+              const sticker = document.createElement("span");
+              sticker.className = `lite-sticker${colorKey ? "" : " empty"}`;
+              if (colorKey) sticker.style.backgroundColor = colors[colorKey][1];
+              sticker.setAttribute("aria-label", colorKey ? `${colors[colorKey][0]} sticker` : "No sticker");
+              grid.append(sticker);
+            }
+            layers.append(grid);
+          }
+          card.append(layers);
+          container.append(card);
+        }
+      }
+
+      function rotate4D(point) {
+        let [x, y, z, w] = point;
+        const rotatePair = (a, b, angle) => [a * Math.cos(angle) - b * Math.sin(angle), a * Math.sin(angle) + b * Math.cos(angle)];
+        [x, w] = rotatePair(x, w, -0.5);
+        [y, w] = rotatePair(y, w, 0.62);
+        [z, w] = rotatePair(z, w, -0.28);
+        return [x, y, z, w];
+      }
+
+      function project3D(point) {
+        const rotated = rotate4D(point);
+        const perspective = 4.4 / (4.4 - rotated[3] * 0.32);
+        return [rotated[0] * perspective, rotated[1] * perspective, rotated[2] * perspective, rotated[3]];
+      }
+
+      function drawHypercube() {
+        if (isometricView.hidden) return;
+        const rect = canvas.getBoundingClientRect();
+        if (rect.width < 1 || rect.height < 1) return;
+        const ratio = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.round(rect.width * ratio);
+        canvas.height = Math.round(rect.height * ratio);
+        const ctx = canvas.getContext("2d");
+        ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+        ctx.clearRect(0, 0, rect.width, rect.height);
+        const width = rect.width, height = rect.height;
+        const scale = Math.min(width, height) * 0.39;
+        const centerX = width * 0.5, centerY = height * 0.53;
+        const project = (point) => {
+          const [x, y, z] = project3D(point);
+          return [centerX + (x - y) * 0.707 * scale, centerY + (x + y) * 0.408 * scale - z * 0.816 * scale];
+        };
+        const sorted = cubies.map((cubie) => ({
+          cubie,
+          point: cubie.coord.map((value) => value - 1),
+          depth: project3D(cubie.coord.map((value) => value - 1))[2]
+        })).sort((a, b) => a.depth - b.depth);
+
+        for (const item of sorted) {
+          const vertices = [];
+          for (let mask = 0; mask < 16; mask++) {
+            const point = item.point.map((value, axis) => value + ((mask >> axis) & 1 ? 0.105 : -0.105));
+            vertices.push(project(point));
+          }
+          ctx.beginPath();
+          for (let start = 0; start < 16; start++) for (let bit = 0; bit < 4; bit++) {
+            const end = start ^ (1 << bit);
+            if (start >= end) continue;
+            ctx.moveTo(vertices[start][0], vertices[start][1]);
+            ctx.lineTo(vertices[end][0], vertices[end][1]);
+          }
+          ctx.strokeStyle = `rgba(171, 196, 218, ${0.12 + (item.depth + 1) * 0.025})`;
+          ctx.lineWidth = 0.8;
+          ctx.stroke();
+        }
+
+        const drawPoly = (points, fill, alpha = 1) => {
+          ctx.globalAlpha = alpha;
+          ctx.beginPath();
+          ctx.moveTo(points[0][0], points[0][1]);
+          for (let i = 1; i < points.length; i++) ctx.lineTo(points[i][0], points[i][1]);
+          ctx.closePath();
+          ctx.fillStyle = fill;
+          ctx.fill();
+          ctx.strokeStyle = "rgba(255,255,255,.55)";
+          ctx.lineWidth = 0.7;
+          ctx.stroke();
+          ctx.globalAlpha = 1;
+        };
+        for (const item of sorted) for (const [stickerKey, colorKey] of Object.entries(item.cubie.stickers)) {
+          const axisIndex = axes.indexOf(stickerKey[0]);
+          const sign = stickerKey.endsWith("+") ? 1 : -1;
+          const visiblePoint = [...item.point];
+          visiblePoint[axisIndex] += sign * 0.12;
+          const normalEnd = [...visiblePoint];
+          normalEnd[axisIndex] += sign * 0.12;
+          const normal3 = project3D(normalEnd).map((value, i) => value - project3D(visiblePoint)[i]);
+          if (normal3[0] * 0.35 + normal3[1] * 0.35 + normal3[2] * 0.87 <= 0.002) continue;
+
+          const tangents = axes.map((_, i) => {
+            if (i === axisIndex) return null;
+            const point = [...visiblePoint];
+            point[i] += 0.1;
+            const center = project(visiblePoint);
+            const tip = project(point);
+            return { axis: i, length: Math.hypot(tip[0] - center[0], tip[1] - center[1]) };
+          }).filter(Boolean).sort((a, b) => b.length - a.length);
+          if (tangents.length < 2) continue;
+          const makeVertex = (axis, signA, otherAxis, signB, inward = 0) => {
+            const point = [...visiblePoint];
+            point[axis] += signA * 0.085;
+            point[otherAxis] += signB * 0.085;
+            point[axisIndex] -= sign * inward;
+            return project(point);
+          };
+          const a = tangents[0].axis, b = tangents[1].axis;
+          const front = [
+            makeVertex(a, -1, b, -1), makeVertex(a, 1, b, -1),
+            makeVertex(a, 1, b, 1), makeVertex(a, -1, b, 1)
+          ];
+          const back = [
+            makeVertex(a, -1, b, -1, 0.035), makeVertex(a, 1, b, -1, 0.035),
+            makeVertex(a, 1, b, 1, 0.035), makeVertex(a, -1, b, 1, 0.035)
+          ];
+          const stickerColor = colors[colorKey][1];
+          const dark = "rgba(12,16,22,.84)";
+          for (let edge = 0; edge < 4; edge++) {
+            drawPoly([front[edge], front[(edge + 1) % 4], back[(edge + 1) % 4], back[edge]], dark, 0.82);
+          }
+          drawPoly(back, stickerColor, 0.58);
+          drawPoly(front, stickerColor, 0.88);
+          ctx.globalAlpha = 0.38;
+          ctx.beginPath();
+          ctx.moveTo(front[0][0], front[0][1]);
+          ctx.lineTo(front[1][0], front[1][1]);
+          ctx.lineTo((front[1][0] + front[2][0]) / 2, (front[1][1] + front[2][1]) / 2);
+          ctx.closePath();
+          ctx.fillStyle = "#ffffff";
+          ctx.fill();
+          ctx.globalAlpha = 1;
+        }
+      }
+
       function render() {
         renderFaces();
         renderHistory();
+        renderLiteFaces();
+        renderAlternativeControls();
+        drawHypercube();
+        changedFaces = new Set();
       }
 
       function undo() {
@@ -415,35 +858,87 @@
         populateSliceAxes();
         sliceSelect.value = last.fixedAxis;
         layerSelect.value = String(last.layer);
+        if (last.layer !== 1) {
+          selectedHyperface = { axis: last.fixedAxis, sign: last.layer === 0 ? -1 : 1 };
+          selectedPlane = last.plane;
+        }
         rotate(-last.direction, false);
         render();
       }
 
-      planeSelect.addEventListener("change", populateSliceAxes);
-      document.getElementById("cw").addEventListener("click", () => rotate(1));
-      document.getElementById("ccw").addEventListener("click", () => rotate(-1));
-      undoButton.addEventListener("click", undo);
-      document.getElementById("reset").addEventListener("click", () => {
+      function resetPuzzle() {
         cubies = makeSolved();
         moveHistory.length = 0;
         changedFaces = new Set();
         render();
-      });
-      document.getElementById("scramble").addEventListener("click", () => {
+      }
+
+      function scramblePuzzle() {
         const planes = ["xy", "xz", "xw", "yz", "yw", "zw"];
         for (let i = 0; i < 20; i++) {
           planeSelect.value = planes[Math.floor(Math.random() * planes.length)];
           populateSliceAxes();
           sliceSelect.selectedIndex = Math.floor(Math.random() * sliceSelect.options.length);
           layerSelect.value = String(Math.floor(Math.random() * 3));
-          rotate(Math.random() < 0.5 ? -1 : 1);
+          performMove(planeSelect.value, sliceSelect.value, Number(layerSelect.value), Math.random() < 0.5 ? -1 : 1, true, false);
         }
+        render();
+      }
+
+      function activateView(viewId) {
+        for (const panel of document.querySelectorAll(".view-panel")) panel.hidden = panel.id !== viewId;
+        for (const tab of document.querySelectorAll(".view-tab")) {
+          const active = tab.dataset.view === viewId;
+          tab.classList.toggle("active", active);
+          tab.setAttribute("aria-selected", String(active));
+          tab.tabIndex = active ? 0 : -1;
+        }
+        if (viewId === "isometric-view") drawHypercube();
+      }
+
+      document.querySelectorAll(".view-tab").forEach((tab) => {
+        tab.addEventListener("click", () => activateView(tab.dataset.view));
+        tab.addEventListener("keydown", (event) => {
+          if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+          event.preventDefault();
+          const tabs = [...document.querySelectorAll(".view-tab")];
+          const current = tabs.indexOf(tab);
+          const next = (current + (event.key === "ArrowRight" ? 1 : tabs.length - 1)) % tabs.length;
+          activateView(tabs[next].dataset.view);
+          tabs[next].focus();
+        });
       });
+      planeSelect.addEventListener("change", populateSliceAxes);
+      document.getElementById("cw").addEventListener("click", () => rotate(1));
+      document.getElementById("ccw").addEventListener("click", () => rotate(-1));
+      undoButton.addEventListener("click", undo);
+      for (const id of ["reset", "large-reset", "lite-reset"]) document.getElementById(id).addEventListener("click", resetPuzzle);
+      for (const id of ["scramble", "large-scramble", "lite-scramble"]) document.getElementById(id).addEventListener("click", scramblePuzzle);
+      for (const id of ["large-undo", "lite-undo"]) document.getElementById(id).addEventListener("click", undo);
       document.getElementById("help").addEventListener("click", () => {
         const guide = document.getElementById("move-guide");
         guide.hidden = !guide.hidden;
         document.getElementById("help").textContent = guide.hidden ? "Move guide" : "Hide guide";
       });
+      document.getElementById("fullscreen").addEventListener("click", async () => {
+        fullscreenStatus.textContent = "";
+        try {
+          if (document.fullscreenElement === isometricView) await document.exitFullscreen();
+          else await isometricView.requestFullscreen();
+        } catch (error) {
+          fullscreenStatus.textContent = "Fullscreen is unavailable in this browser context.";
+          console.error("Could not change fullscreen mode:", error);
+        }
+      });
+      document.addEventListener("fullscreenchange", () => {
+        const active = document.fullscreenElement === isometricView;
+        const fullscreenButton = document.getElementById("fullscreen");
+        fullscreenButton.textContent = active ? "⛶ Exit" : "⛶ Fullscreen";
+        fullscreenButton.title = active ? "Exit fullscreen" : "Fullscreen";
+        fullscreenButton.setAttribute("aria-label", active ? "Exit fullscreen" : "Enter fullscreen");
+        drawHypercube();
+      });
+      window.addEventListener("resize", drawHypercube);
 
       populateSliceAxes();
       cubies = makeSolved();
