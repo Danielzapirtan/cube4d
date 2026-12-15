@@ -20,6 +20,17 @@ python3 -m http.server 4173
 
 Then use `http://localhost:4173/`.
 
+## Native Android app
+
+A native Kotlin version is in `android/`. It uses a single screen with a hyperface picker to keep all eight faces accessible on phone-sized displays. Build the debug APK with:
+
+```sh
+cd android
+ANDROID_HOME=/path/to/Android/Sdk ./gradlew assembleDebug
+```
+
+Set `ANDROID_HOME` to your Android SDK location (or configure `sdk.dir` in `local.properties`). The APK is written to `android/app/build/outputs/apk/debug/app-debug.apk`.
+
 ## Structure
 
 Everything lives in `index.html`. The embedded script models cubies as 4-vectors with coordinates 0, 1, or 2, each with a map of stickers keyed by normal direction (`x-`, `x+`, …). `performMove()` permutes cubie coordinates in the chosen plane and rotates sticker normals so stickers stay attached to their cubies; the dashboard, lite view, and canvas projection are all rendered from that state.
